@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Asrama - Check-in</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+    <div class="max-w-xl mx-auto mt-10 p-6 bg-white shadow-lg rounded-lg">
+        <h1 class="text-2xl font-bold text-center mb-4 text-blue-700">Absensi Asrama</h1>
+
+        <!-- Form Absensi -->
+        <form id="absenForm" class="space-y-4">
+            <div>
+                <label class="font-semibold">Nama Santri / Siswa</label>
+                <input id="nama" type="text" required class="w-full border p-2 rounded" placeholder="Masukkan nama">
+            </div>
+
+            <div>
+                <label class="font-semibold">Kamar / Asrama</label>
+                <input id="kamar" type="text" required class="w-full border p-2 rounded" placeholder="Contoh: A1 / B3 / C2">
+            </div>
+
+            <button type="submit"
+                class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                Check-in Sekarang
+            </button>
+        </form>
+
+        <!-- Riwayat -->
+        <div class="mt-6">
+            <h2 class="text-xl font-bold mb-2">Riwayat Check-in</h2>
+            <ul id="riwayat" class="space-y-2"></ul>
+        </div>
+
+        <button id="resetData"
+            class="mt-4 w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition">
+            Reset Semua Data
+        </button>
+    </div>
+
+    <script>
+        const form = document.getElementById("absenForm");
+        const riwayatList = document.getElementById("riwayat");
+        const resetBtn = document.getElementById("resetData");
+
+        // Load riwayat dari localStorage
+        function loadRiwayat() {
+            let data = JSON.parse(localStorage.getItem("absensi_asrama")) || [];
+            riwayatList.innerHTML = "";
+
+            data.forEach(item => {
+                let li = document.createElement("li");
+                li.className = "p-2 bg-gray-200 rounded";
+                li.textContent = `${item.nama} - ${item.kamar} | ${item.tanggal}`;
+                riwayatList.appendChild(li);
+            });
+        }
+
+        // Event submit
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const nama = document.getElementById("nama").value;
+            const kamar = document.getElementById("kamar").value;
+            const tanggal = new Date().toLocaleString("id-ID");
+
+            let data = JSON.parse(localStorage.getItem("absensi_asrama")) || [];
+
+            data.push({ nama, kamar, tanggal });
+
+            localStorage.setItem("absensi_asrama", JSON.stringify(data));
+
+            form.reset();
+            loadRiwayat();
+        });
+
+        // Reset data
+        resetBtn.addEventListener("click", () => {
+            if (confirm("Yakin ingin menghapus semua data absensi?")) {
+                localStorage.removeItem("absensi_asrama");
+                loadRiwayat();
+            }
+        });
+
+        loadRiwayat();
+    </script>
+
+</body>
+<
